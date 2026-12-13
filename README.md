@@ -5,7 +5,7 @@ PhytoOmics Studio is a desktop application (R/Shiny) for analysing plant omics d
 This repository describes **how the application works**: the analysis flow, the decision taken at each step and the reason for it, and how the results were validated. The source code is kept in a private repository; access for review is available on request ([contact](https://minjaebae-727.github.io/#contact)).
 
 **Developer:** Min Jae Bae ([minjaebae-727.github.io](https://minjaebae-727.github.io/))
-**Status:** RNA-seq and protein structure modules working; Windows installer built; other modules planned.
+**Status:** RNA-seq and protein structure modules working (including HADDOCK result import and a 3D viewer with PyMOL export); Windows installer built; other modules planned.
 
 ![Home screen](docs/screenshots/home.jpg)
 
@@ -65,6 +65,7 @@ All screenshots use the built-in simulated demo data.
 
 ```mermaid
 flowchart TD
+    H[HADDOCK web server result<br/>clusters, scores, Z-scores] --> S
     S[Complex model<br/>PDB · AlphaFold 3 · HADDOCK] --> T[Interface contacts ≤ 5.5 Å<br/>buried surface, FreeSASA]
     U[UniProt domains] --> V
     T --> V[Which domain binds<br/>numbering checked against UniProt]
@@ -72,6 +73,7 @@ flowchart TD
     W --> X[Temperature dependence<br/>Gibbs–Helmholtz, ΔCp from buried surface]
     T --> Y[pH dependence<br/>PROPKA pKa shifts, Tanford linkage]
     V & W --> Z[Consensus across models<br/>which site is most supported]
+    V --> R[3D view coloured by domain<br/>PyMOL script export]
 ```
 
 The module interprets existing models; it does not predict whether two proteins bind. Affinities are reported as estimates (PRODIGY's typical error is 1.5–2 kcal/mol), not as measured Kd values.
@@ -84,7 +86,7 @@ The module interprets existing models; it does not predict whether two proteins 
 
 - **Differential expression:** on a 12-sample *Arabidopsis* RNA-seq experiment, the results matched the NASA GeneLab bulk RNA-seq workflow run on the same quantifications. The correlation of Wald statistics was r = 0.9999 in each of four contrasts, and more than 98% of differentially expressed genes were shared.
 - **Reference gene methods:** the geNorm, NormFinder and BestKeeper implementations agree with NormqPCR and ctrlGene to six decimal places on their published example data.
-- **Automated tests:** 202 test expectations cover input parsing, each analysis function, the plots, the app server logic and an end-to-end Salmon run.
+- **Automated tests:** 227 test expectations cover input parsing, each analysis function, the plots, the app server logic, an end-to-end Salmon run and an end-to-end structure analysis of a public complex (PDB 1BRS).
 - **Installer:** silent install, run and uninstall were tested on a clean path containing spaces and non-ASCII characters.
 
 ## Example: the same flow from R
